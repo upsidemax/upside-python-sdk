@@ -406,22 +406,19 @@ class Exchange(API):
         cloid: Optional[Union[str, int, Cloid]] = None,
         price: Optional[Union[str, int]] = None,
         size: Optional[Union[str, int]] = None,
-        tif: Optional[Tif] = None,
-        new_cloid: Optional[Union[str, int, Cloid]] = None,
         sync: Optional[bool] = None,
     ) -> Dict[str, Any]:
         """Modify a resting order located by ``oid`` (preferred) or ``cloid``.
 
-        Only price/size/TIF/cloid may change; side, asset, and reduce-only cannot.
-        Provide only the fields you want to change. ``size`` is the new **total**
+        Only price and size may change; time in force, client order id, side,
+        asset, and reduce-only keep their values (cancel and re-place to change
+        them). Provide only the fields you want to change. ``size`` is the new **total**
         size including what has already filled (remaining = ``size`` - filled),
         so it must exceed the filled amount. The synchronous receipt has exactly
         one ``statuses[]`` entry, shaped like an ``order`` status.
         """
         if oid is None and cloid is None:
             raise ValueError("provide oid or cloid to locate the order")
-        if tif is not None and tif not in constants.MODIFY_TIFS:
-            raise ValueError(f"modify accepts a resting tif only: {' / '.join(constants.MODIFY_TIFS)}")
         action: Dict[str, Any] = {"type": "modify", "a": _asset(asset)}
         if oid is not None:
             action["oid"] = _order_id("oid", oid)
@@ -431,10 +428,6 @@ class Exchange(API):
             action["p"] = _positive_amount("price", price)
         if size is not None:
             action["s"] = _positive_amount("size", size)
-        if tif is not None:
-            action["tif"] = tif
-        if new_cloid is not None:
-            action["c"] = as_cloid_str(new_cloid)
         return self._post_order_family(action, sync)
 
     # ------------------------------------------------------------------ #
@@ -452,10 +445,9 @@ class Exchange(API):
     ) -> Dict[str, Any]:
         """Switch a contract between cross (``True``) and isolated (``False``).
 
-        Requires no open position and no open orders on the contract. Omit
-        ``is_hedge`` to keep the current position mode. **HEDGE is disabled** on
-        the server right now — ``is_hedge=True`` is rejected — while isolated
-        margin works under ONE_WAY.
+        Requires no open position and no open orders on the contract when a mode
+        actually changes. ``is_hedge=True`` selects HEDGE position mode and
+        ``False`` ONE_WAY; omit it to keep the current position mode.
         """
         action: Dict[str, Any] = {"type": "updateMarginMode", "asset": _asset(asset), "isCross": is_cross}
         if is_hedge is not None:

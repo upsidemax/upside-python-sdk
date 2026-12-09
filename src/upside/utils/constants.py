@@ -18,6 +18,19 @@ MAINNET_CHAIN_ID = 9788
 # Chain id that ``Exchange`` signs with for each known base URL; any other URL
 # falls back to the Mainnet id unless ``chain_id`` is passed.
 CHAIN_IDS = {DEVNET_API_URL: DEVNET_CHAIN_ID, MAINNET_API_URL: MAINNET_CHAIN_ID}
+
+# Network tag carried by every typed action (first struct field and in the
+# action JSON): "Mainnet" on chain id 9788, "Testnet" on any other chain.
+# A value that does not match the network is rejected with 400.
+UPSIDE_CHAIN_MAINNET = "Mainnet"
+UPSIDE_CHAIN_TESTNET = "Testnet"
+
+
+def upside_chain_for(chain_id: int) -> str:
+    """The ``upsideChain`` value the server expects on ``chain_id``."""
+    return UPSIDE_CHAIN_MAINNET if chain_id == MAINNET_CHAIN_ID else UPSIDE_CHAIN_TESTNET
+
+
 # Default environment: used when no ``base_url`` / ``chain_id`` is given.
 DEFAULT_API_URL = MAINNET_API_URL
 CHAIN_ID = MAINNET_CHAIN_ID
@@ -93,7 +106,3 @@ TIFS = (TIF_GTC, TIF_IOC, TIF_ALO, TIF_FOK)
 # Envelope ``sync`` flag: only these actions accept it. Every other action is
 # always answered synchronously and rejects the flag (400 SYNC_NOT_APPLICABLE).
 SYNC_ACTIONS = ("order", "cancel", "cancelByCloid", "cancelAll", "modify")
-
-# ``modify`` only accepts resting policies -- IOC/FOK never rest, so changing an
-# order into one is meaningless and rejected.
-MODIFY_TIFS = (TIF_GTC, TIF_ALO)

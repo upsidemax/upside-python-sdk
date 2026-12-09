@@ -99,7 +99,7 @@ exchange.order(asset=1, is_buy=True, size="10", price="100",
                sl_price="90", sl_limit_price="89", sl_order_type=2)
 
 exchange.update_leverage(asset=1, leverage=20)
-exchange.update_margin_mode(asset=1, is_cross=False)   # HEDGE is disabled server-side; ONE_WAY only
+exchange.update_margin_mode(asset=1, is_cross=False, is_hedge=False)   # is_hedge=True for HEDGE
 exchange.update_isolated_margin(asset=1, ntli=5000)
 exchange.update_slippage_setting(market_deployer_id=1, market_slippage_bps=500)
 
@@ -265,7 +265,9 @@ from `base_url`; pass `chain_id=` if you reach Devnet through another address
 The SDK handles both paths automatically:
 
 - **Typed path** — `registerAccount`, `approveAgent`, `revokeAgent`,
-  `lockCollateral`, `unlockCollateral`, `transferBetweenDeployers`.
+  `lockCollateral`, `unlockCollateral`, `transferBetweenDeployers`. The first
+  struct field is the network tag `upsideChain` (`"Mainnet"` on chain id 9788,
+  `"Testnet"` otherwise); the SDK adds it to the action and signs it.
 - **Agent path** — every other action (canonical-JSON `actionHash`).
 
 Nonces are strictly increasing millisecond timestamps managed per `Exchange`
