@@ -5,7 +5,8 @@ digest; the server recovers the signer's address — there are no API keys. Two
 signing paths, selected by ``action["type"]``:
 
 * **Typed path** — the six funds/permission actions, each with a field-level
-  struct so a wallet can render human-readable values.
+  struct so a wallet can render human-readable values. The first struct field
+  is the network tag ``string upsideChain``, which also travels in the action.
 * **Agent path** — everything else. The whole canonical-JSON action is folded
   into a single ``actionHash`` carried by ``Agent(string source, bytes32 actionHash)``.
 
@@ -61,14 +62,21 @@ _DOMAIN_SEPARATOR = _domain_separator(constants.CHAIN_ID)
 
 # Funds / permission actions sign a field-level typed struct. Field names match
 # the action's JSON keys, so encodings are derived straight from the type string.
+# Every typed struct starts with ``string upsideChain`` (see ``eip712_digest``).
 _TYPED: Dict[str, str] = {
-    "registerAccount": "RegisterAccount(address address,uint64 nonce)",
-    "approveAgent": "ApproveAgent(address agentAddress,string agentName,uint64 validUntil,uint64 nonce)",
-    "revokeAgent": "RevokeAgent(address agentAddress,uint64 nonce)",
-    "lockCollateral": "LockCollateral(uint32 marketDeployerId,uint32 coinId,string amount,uint64 nonce)",
-    "unlockCollateral": "UnlockCollateral(uint32 marketDeployerId,uint32 coinId,string amount,uint64 nonce)",
+    "registerAccount": "RegisterAccount(string upsideChain,address address,uint64 nonce)",
+    "approveAgent": (
+        "ApproveAgent(string upsideChain,address agentAddress,string agentName,uint64 validUntil,uint64 nonce)"
+    ),
+    "revokeAgent": "RevokeAgent(string upsideChain,address agentAddress,uint64 nonce)",
+    "lockCollateral": (
+        "LockCollateral(string upsideChain,uint32 marketDeployerId,uint32 coinId,string amount,uint64 nonce)"
+    ),
+    "unlockCollateral": (
+        "UnlockCollateral(string upsideChain,uint32 marketDeployerId,uint32 coinId,string amount,uint64 nonce)"
+    ),
     "transferBetweenDeployers": (
-        "TransferBetweenDeployers(uint32 fromMarketDeployerId,uint32 toMarketDeployerId,"
+        "TransferBetweenDeployers(string upsideChain,uint32 fromMarketDeployerId,uint32 toMarketDeployerId,"
         "uint32 coinId,string amount,uint64 nonce)"
     ),
 }
@@ -77,7 +85,9 @@ _TYPED: Dict[str, str] = {
 # ``registerAccount`` carrying ``marketDeployerId`` (any value, 0 included) is
 # signed over the second struct.
 _TYPED_WITH_FIELD: Dict[str, Dict[str, str]] = {
-    "registerAccount": {"marketDeployerId": "RegisterAccount(address address,uint32 marketDeployerId,uint64 nonce)"},
+    "registerAccount": {
+        "marketDeployerId": "RegisterAccount(string upsideChain,address address,uint32 marketDeployerId,uint64 nonce)"
+    },
 }
 
 # Optional typed fields MUST still appear in the wire JSON — the server reads
@@ -135,7 +145,9 @@ def eip712_digest(
     """Compute the 32-byte EIP-712 digest for an action.
 
     For typed actions this mutates ``action`` to fill required-but-optional
-    fields (e.g. ``agentName``) so the sent JSON matches the signed struct.
+    fields (e.g. ``agentName``) and the network tag ``upsideChain`` (from
+    ``chain_id``: ``"Mainnet"`` / ``"Testnet"``), so the sent JSON matches the
+    signed struct. An ``upsideChain`` already in the action is kept.
 
     ``chain_id`` is the environment's chain id (Devnet 9767, Mainnet 9788).
     ``signature_chain_id`` overrides it for **typed** actions only
@@ -150,6 +162,7 @@ def eip712_digest(
     if type_str is not None:
         for key, default in _TYPED_DEFAULTS.get(action["type"], {}).items():
             action.setdefault(key, default)
+        action.setdefault("upsideChain", constants.upside_chain_for(chain_id))
         struct = _typed_struct(type_str, action, nonce)
         domain = _domain(chain_id if signature_chain_id is None else signature_chain_id)
     else:

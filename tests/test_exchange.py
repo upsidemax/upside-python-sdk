@@ -99,8 +99,10 @@ def test_cancel_all_wire(exchange, fake_session):
 
 
 def test_modify_only_includes_changed_fields(exchange, fake_session):
-    exchange.modify(asset=1, oid=12345, price="150", size="8", tif="Gtc")
-    assert _action(fake_session) == {"type": "modify", "a": 1, "oid": 12345, "p": "150", "s": "8", "tif": "Gtc"}
+    exchange.modify(asset=1, oid=12345, price="150", size="8")
+    assert _action(fake_session) == {"type": "modify", "a": 1, "oid": 12345, "p": "150", "s": "8"}
+    exchange.modify(asset=1, oid=12345, size="9")
+    assert _action(fake_session) == {"type": "modify", "a": 1, "oid": 12345, "s": "9"}
 
 
 def test_modify_requires_locator(exchange):
@@ -141,7 +143,7 @@ def test_register_account_puts_invite_code_at_top_level(exchange, fake_session):
     env = fake_session.last["json"]
     assert env["inviteCode"] == "A3K9Q2"
     assert "inviteCode" not in env["action"]  # not signed
-    assert env["action"] == {"type": "registerAccount", "address": ADDRESS}
+    assert env["action"] == {"type": "registerAccount", "upsideChain": "Testnet", "address": ADDRESS}
 
 
 def test_register_account_captures_account_id(exchange, fake_session):
@@ -201,7 +203,7 @@ def test_enroll_user_to_market_deployer(exchange, fake_session):
 def test_revoke_agent(exchange, fake_session):
     addr = "0x" + "cd" * 20
     exchange.revoke_agent(addr)
-    assert _action(fake_session) == {"type": "revokeAgent", "agentAddress": addr}
+    assert _action(fake_session) == {"type": "revokeAgent", "upsideChain": "Testnet", "agentAddress": addr}
 
 
 def test_bulk_orders_multiple(exchange, fake_session):
@@ -239,9 +241,9 @@ def test_bulk_cancel_rejects_empty(exchange):
         exchange.bulk_cancel([])
 
 
-def test_modify_by_cloid_updates_new_cloid(exchange, fake_session):
-    exchange.modify(asset=1, cloid=100, price="151", new_cloid=200)
-    assert _action(fake_session) == {"type": "modify", "a": 1, "cloid": "100", "p": "151", "c": "200"}
+def test_modify_by_cloid(exchange, fake_session):
+    exchange.modify(asset=1, cloid=100, price="151")
+    assert _action(fake_session) == {"type": "modify", "a": 1, "cloid": "100", "p": "151"}
 
 
 def test_update_isolated_margin(exchange, fake_session):
@@ -467,10 +469,11 @@ def test_batch_rejects_trigger_and_inline_tpsl(exchange):
         )
 
 
-@pytest.mark.parametrize("tif", ["Ioc", "Fok"])
-def test_modify_rejects_non_resting_tif(exchange, tif):
-    with pytest.raises(ValueError, match="resting tif only"):
-        exchange.modify(asset=1, oid=1, tif=tif)  # type: ignore[arg-type]
+@pytest.mark.parametrize("field", ["tif", "new_cloid"])
+def test_modify_no_longer_takes_tif_or_new_cloid(exchange, field):
+    """The server rejects a modify carrying tif / c (only price and size can change)."""
+    with pytest.raises(TypeError):
+        exchange.modify(asset=1, oid=1, price="1", **{field: "Gtc" if field == "tif" else 5})
 
 
 def test_signature_chain_id_travels_unsigned_at_top_level(fake_session):
@@ -518,16 +521,17 @@ def test_invalid_param_errors_are_exposed(exchange, fake_session):
     [
         (
             lambda ex: ex.lock_collateral(1, 1, "1000"),
-            {"type": "lockCollateral", "marketDeployerId": 1, "coinId": 1, "amount": "1000"},
+            {"type": "lockCollateral", "upsideChain": "Testnet", "marketDeployerId": 1, "coinId": 1, "amount": "1000"},
         ),
         (
             lambda ex: ex.unlock_collateral(1, 1, 500),
-            {"type": "unlockCollateral", "marketDeployerId": 1, "coinId": 1, "amount": "500"},
+            {"type": "unlockCollateral", "upsideChain": "Testnet", "marketDeployerId": 1, "coinId": 1, "amount": "500"},
         ),
         (
             lambda ex: ex.transfer_between_deployers(1, 2, 1, "1000"),
             {
                 "type": "transferBetweenDeployers",
+                "upsideChain": "Testnet",
                 "fromMarketDeployerId": 1,
                 "toMarketDeployerId": 2,
                 "coinId": 1,
@@ -816,7 +820,12 @@ def test_open_leg_needs_its_order_type(exchange):
 
 def test_register_into_a_market_deployer(exchange, fake_session):
     exchange.register_account(invite_code="X", market_deployer_id=2)
-    assert _action(fake_session) == {"type": "registerAccount", "address": ADDRESS, "marketDeployerId": 2}
+    assert _action(fake_session) == {
+        "type": "registerAccount",
+        "upsideChain": "Testnet",
+        "address": ADDRESS,
+        "marketDeployerId": 2,
+    }
     exchange.register_account(market_deployer_id=0)
     assert _action(fake_session)["marketDeployerId"] == 0
     exchange.register_account()

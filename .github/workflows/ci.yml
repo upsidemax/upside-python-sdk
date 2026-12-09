@@ -16,12 +16,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Poetry
-        run: pipx install poetry
-
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+
+      # Poetry runs on, and installs into, the matrix interpreter itself: the
+      # virtualenv that current Poetry uses can no longer create Python 3.9
+      # environments.
+      - name: Install Poetry
+        run: |
+          python -m pip install poetry
+          poetry config virtualenvs.create false
 
       - name: Install dependencies
         run: poetry install --no-interaction
