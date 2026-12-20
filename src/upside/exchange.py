@@ -28,7 +28,7 @@ envelope's ``sync`` flag (unsigned; see the ``sync`` argument):
   signing.
 * omitted (``None``, the default) — the deployment's default, currently 202.
 
-A synchronous request that is not answered within 2 s returns
+A synchronous request whose result the gateway stops waiting for returns
 ``504 DOWNSTREAM_TIMEOUT``; like :class:`~upside.utils.error.OutcomeUnknownError`
 it does **not** mean the action failed. Every other action is always
 synchronous: ``status: "ok"`` with an ``errorCode`` inside ``response.data``
@@ -470,11 +470,12 @@ class Exchange(API):
         return self._post_dict(action)
 
     def update_slippage_setting(self, market_deployer_id: int, market_slippage_bps: int) -> Dict[str, Any]:
-        """Set the account's market-order slippage cap, in basis points.
+        """Set the account's market-order slippage cap, scaled by 1e4.
 
         The cap is per ``(account, market deployer)`` — not per contract — and
         defaults to 1000 (10%). Accepted range is ``(0, 10000]``. It is what you
-        derive a market order's price from (``mark price ± bps/1e4``); the
+        derive a market order's price from
+        (``mark price × (1 ± marketSlippageBps / 1e4)``); the
         current value reads back as ``marketSlippageBps`` on
         :meth:`Info.user_account`.
         """

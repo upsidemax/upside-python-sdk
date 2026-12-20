@@ -1,0 +1,9 @@
+{
+  "allow": [
+    {"file": ".pre-commit-config.yaml", "rule": "D-06", "term": "github.com", "reason": "Public source of the pre-commit hook repositories."},
+    {"file": "pyproject.toml", "rule": "D-06", "term": "github.com", "reason": "The package's public source repository URL."},
+    {"file": "tests/test_exchange.py", "rule": "D-06", "term": "localhost", "reason": "Loopback host for a URL-to-chain-id unit test; names no infrastructure."},
+    {"file": "tests/test_retry.py", "rule": "D-06", "term": "127.0.0.1", "reason": "Loopback address of an in-process test server; names no infrastructure."},
+    {"file": "tests/test_websocket_manager.py", "rule": "D-06", "term": "localhost", "reason": "Loopback host for a URL-derivation unit test; names no infrastructure."}
+  ]
+}

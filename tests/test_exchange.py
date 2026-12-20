@@ -132,7 +132,7 @@ def test_tp_sl_wire_defaults(exchange, fake_session):
     assert action["a"] == 1
     assert action["tpPrice"] == "90000" and action["slPrice"] == "80000"
     assert action["isPositionTpsl"] is True
-    # Both legs carry the order type the server has required since 2026-09-11.
+    # Both legs carry the order type the server requires.
     assert action["tpOrderType"] == 1 and action["slOrderType"] == 2
     assert action["positionSide"] == 0 and action["reduceOnly"] is False
     assert action["tpSize"] == "0" and action["tpTriggerType"] == 0
@@ -282,7 +282,7 @@ def test_tp_sl_requires_order_type_for_a_set_leg(exchange):
 
 
 def test_tp_sl_requires_limit_price_for_a_set_leg(exchange):
-    """Market TP/SL stopped meaning "limit price 0" on 2026-09-11."""
+    """A set TP/SL leg needs a positive limit price, market legs included."""
     with pytest.raises(ValueError, match="sl_limit_price must be > 0"):
         exchange.tp_sl(asset=1, sl_price="80000", sl_order_type=2)
 
@@ -311,10 +311,10 @@ def test_update_slippage_setting_wire(exchange, fake_session):
     }
 
 
-@pytest.mark.parametrize("bps", [0, -1, 10001])
-def test_update_slippage_setting_rejects_out_of_range(exchange, bps):
+@pytest.mark.parametrize("slippage", [0, -1, 10001])
+def test_update_slippage_setting_rejects_out_of_range(exchange, slippage):
     with pytest.raises(ValueError, match=r"\(0, 10000\]"):
-        exchange.update_slippage_setting(market_deployer_id=1, market_slippage_bps=bps)
+        exchange.update_slippage_setting(market_deployer_id=1, market_slippage_bps=slippage)
 
 
 def test_set_margin_share_type_wire(exchange, fake_session):
@@ -433,7 +433,7 @@ def test_inline_tp_sl_rejected_on_reduce_only_order(exchange):
 
 
 def test_trigger_order_carries_tp_sl_of_the_order_it_places(exchange, fake_session):
-    """Since 2026-09-21 a trigger order's top-level tp*/sl* belong to the order placed on trigger."""
+    """A trigger order's top-level tp*/sl* belong to the order placed on trigger."""
     exchange.trigger_order(
         asset=1,
         is_buy=True,

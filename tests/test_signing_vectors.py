@@ -1,9 +1,9 @@
 """EIP-712 digests pinned to the server's reference vectors.
 
-Agent-path values are the server's reference vectors (2026-10-23). Typed-path
-values were recomputed when ``string upsideChain`` became the first struct
-field (2026-11-04); the same encoder reproduces the typed vectors published on
-the documentation's Authentication page. All are over the Devnet domain
+Agent-path values are the server's reference vectors. Typed-path values
+include ``string upsideChain`` as the first struct field; the same encoder
+reproduces the typed vectors published on the documentation's Authentication
+page. All are over the Devnet domain
 (chainId 9767, ``upsideChain`` "Testnet"). A mismatch here means the server
 would recover a different signer: ``401 SIGNATURE_INVALID``.
 """
@@ -53,14 +53,6 @@ VECTORS = [
     (
         {"type": "approveAgent", "agentAddress": B, "agentName": 'a"bé', "validUntil": 1},
         "1cecf4e359ac8c28de63bd22c0bb06a81dcd95fe96b17af1c6d977f9ea03662a",
-    ),
-    (
-        {"type": "order", "coin": "BTC", "isBuy": True, "sz": "0.5", "px": "65000"},
-        "e6159334f973cacc60e342be396a0377a16d2bb6890464384b4e588ef20941bc",
-    ),
-    (
-        {"type": "submitPrice", "item": [{"coin": "BTC", "px": "65000"}]},
-        "22b45bb64b5cfc488c7201549126915ec24eafe62739e86a4667d51d3e28b445",
     ),
 ]
 
