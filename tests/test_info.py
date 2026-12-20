@@ -194,7 +194,7 @@ def test_string_entries_in_errors_do_not_break_the_exception(info, fake_session)
     assert exc.value.errors == []
 
 
-# -- review fixes 2026-10-23 -----------------------------------------------------
+# -- edge cases -----------------------------------------------------------------
 def test_l2_book_group(info, fake_session):
     info.l2_book(1, group="10")
     assert body(fake_session) == {"type": "l2Book", "asset": "1", "group": 10}

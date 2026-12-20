@@ -339,7 +339,7 @@ def test_group_removed_reaches_subscriber_and_is_not_replayed():
     assert [s["subscription"] for s in sent] == [{"type": "l2Book", "asset": "1"}]
 
 
-# -- review fixes 2026-10-23 -----------------------------------------------------
+# -- edge cases -----------------------------------------------------------------
 def test_numeric_asset_is_sent_as_string():
     """The server refuses "asset": 1; configs hands out contract ids as ints."""
     manager, sent = _ready_manager()

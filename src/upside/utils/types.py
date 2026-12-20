@@ -124,9 +124,8 @@ class Subscription(TypedDict):
 class Cloid:
     """A client order id: a positive ``int64`` sent as a decimal string.
 
-    UpsideMAX represents client order ids as ``int64`` decimal strings (unlike
-    Hyperliquid's 128-bit hex cloids). Use this wrapper to build one from an
-    int, a timestamp, or a validated string.
+    UpsideMAX represents client order ids as ``int64`` decimal strings. Use
+    this wrapper to build one from an int, a timestamp, or a validated string.
     """
 
     __slots__ = ("_value",)

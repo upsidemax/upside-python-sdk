@@ -73,7 +73,7 @@ TPSL_STOP_LOSS = "sl"
 MARGIN_SHARE_UNIFIED = 0
 MARGIN_SHARE_PORTFOLIO = 1
 
-# Market-order slippage cap (updateSlippageSetting), in basis points. The
+# Market-order slippage cap (updateSlippageSetting), scaled by 1e4. The
 # server defaults to 1000 (10%) and accepts (0, 10000].
 DEFAULT_MARKET_SLIPPAGE_BPS = 1000
 MAX_MARKET_SLIPPAGE_BPS = 10000

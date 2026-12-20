@@ -45,7 +45,7 @@ from .utils.types import Json
 Timeout = Union[float, Tuple[float, float]]
 
 # Connect / read timeout in seconds. The read budget covers a ``sync: true``
-# order, which the gateway answers within 2 s (or with 504).
+# order, which the gateway answers with its result or with 504.
 DEFAULT_TIMEOUT: Tuple[float, float] = (5.0, 10.0)
 
 # Retries after the first attempt, and the first backoff in seconds (doubled per
