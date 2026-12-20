@@ -27,3 +27,6 @@ examples/config.json
 .idea/
 .vscode/
 .DS_Store
+
+# Library: the lock file is not committed (CI generates it on install)
+poetry.lock
