@@ -17,13 +17,11 @@ DEVNET_CHAIN_ID = 9767
 MAINNET_CHAIN_ID = 9788
 # Chain id that ``Exchange`` signs with for each known base URL; any other URL
 # falls back to the Mainnet id unless ``chain_id`` is passed.
-CHAIN_IDS = {
-    DEVNET_API_URL: DEVNET_CHAIN_ID,
-    MAINNET_API_URL: MAINNET_CHAIN_ID,
-    # Web-app hosts that earlier releases used as base URLs.
-    "https://dev.upsidemax.xyz": DEVNET_CHAIN_ID,
-    "https://upsidemax.xyz": MAINNET_CHAIN_ID,
-}
+CHAIN_IDS = {DEVNET_API_URL: DEVNET_CHAIN_ID, MAINNET_API_URL: MAINNET_CHAIN_ID}
+
+# Web-app hosts that earlier releases used as base URLs, and the API host each
+# one is rewritten to. Requests to a web-app host are treated as browser traffic.
+WEB_APP_API_HOSTS = {"upsidemax.xyz": "api.upsidemax.xyz", "dev.upsidemax.xyz": "api-dev.upsidemax.xyz"}
 
 # Network tag carried by every typed action (first struct field and in the
 # action JSON): "Mainnet" on chain id 9788, "Testnet" on any other chain.

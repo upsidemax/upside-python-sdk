@@ -614,14 +614,29 @@ def test_signature_chain_id_is_omitted_on_agent_path_actions(fake_session):
         ("https://api.upsidemax.xyz", 9788),
         ("https://api.upsidemax.xyz/", 9788),
         ("api.upsidemax.xyz", 9788),
-        ("https://upsidemax.xyz", 9788),  # web-app host from earlier releases
-        ("https://dev.upsidemax.xyz", 9767),  # web-app host from earlier releases
+        ("https://upsidemax.xyz", 9788),  # web-app hosts are rewritten to the API host
+        ("https://dev.upsidemax.xyz", 9767),
         ("https://api-dev.upsidemax.xyz", 9767),
         ("http://localhost:9090", 9788),
     ],
 )
 def test_chain_id_follows_base_url(base_url, chain_id):
     assert Exchange(PRIVATE_KEY, base_url=base_url).chain_id == chain_id
+
+
+@pytest.mark.parametrize(
+    "base_url, api",
+    [
+        ("https://upsidemax.xyz", "https://api.upsidemax.xyz"),
+        ("https://UpsideMAX.xyz/", "https://api.upsidemax.xyz"),
+        ("upsidemax.xyz", "api.upsidemax.xyz"),
+        ("https://dev.upsidemax.xyz", "https://api-dev.upsidemax.xyz"),
+        ("https://api.upsidemax.xyz", "https://api.upsidemax.xyz"),
+        ("http://localhost:9090", "http://localhost:9090"),
+    ],
+)
+def test_web_app_host_is_rewritten_to_api_host(base_url, api):
+    assert Exchange(PRIVATE_KEY, base_url=base_url).base_url == api
 
 
 def test_explicit_chain_id_wins_over_base_url():

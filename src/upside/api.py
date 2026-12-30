@@ -33,6 +33,7 @@ import ssl
 import time
 from json import JSONDecodeError
 from typing import Any, Callable, List, Optional, Tuple, Union, cast
+from urllib.parse import urlsplit
 
 import requests
 from urllib3.exceptions import NewConnectionError
@@ -73,6 +74,20 @@ _RETRYABLE_TRANSPORT = (
 _MAYBE_DELIVERED = _RETRYABLE_TRANSPORT + (requests.exceptions.ContentDecodingError,)
 
 
+
+def api_base_url(base_url: str) -> str:
+    """Rewrite a web-app host (``upsidemax.xyz``, ``dev.upsidemax.xyz``) to its API host.
+
+    Any other URL, including one with an explicit non-443 port, is returned unchanged.
+    """
+    if "://" not in base_url:
+        return constants.WEB_APP_API_HOSTS.get(base_url.lower(), base_url)
+    parts = urlsplit(base_url)
+    if parts.port not in (None, 443):
+        return base_url
+    host = constants.WEB_APP_API_HOSTS.get((parts.hostname or "").lower())
+    return parts._replace(netloc=host).geturl() if host else base_url
+
 class API:
     """Thin POST-only client with status-based exception mapping and retries.
 
@@ -89,7 +104,7 @@ class API:
     ) -> None:
         if max_retries < 0:
             raise ValueError("max_retries must be >= 0")
-        self.base_url = (base_url or constants.DEFAULT_API_URL).rstrip("/")
+        self.base_url = api_base_url((base_url or constants.DEFAULT_API_URL).rstrip("/"))
         self.timeout: Timeout = DEFAULT_TIMEOUT if timeout is None else timeout
         self.max_retries = max_retries
         self.backoff = backoff

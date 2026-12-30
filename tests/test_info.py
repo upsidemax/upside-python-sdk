@@ -3,6 +3,7 @@
 import pytest
 
 from upside import Info
+from upside.websocket_manager import WebsocketManager
 from upside.utils.error import ServerError
 
 
@@ -260,3 +261,9 @@ def test_l2book_group_equal_to_tick_size_subscribes_the_raw_book(info, fake_sess
     info.unsubscribe({"type": "l2Book", "asset": "1", "group": 1}, sid_tick)
     assert sent == []
     assert len(fake_session.requests) == 1  # configs fetched once and cached
+
+
+def test_web_app_host_moves_rest_and_ws_to_api_host():
+    client = Info(base_url="https://upsidemax.xyz", skip_ws=True)
+    assert client.base_url == "https://api.upsidemax.xyz"
+    assert WebsocketManager(client.base_url).ws_url == "wss://api.upsidemax.xyz/ws"
