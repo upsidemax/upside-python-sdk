@@ -16,7 +16,7 @@ ADDRESS = "0x1a642f0e3c3af545e7acbd38b07251b3990914f1"
 
 @pytest.fixture
 def exchange(fake_session):
-    ex = Exchange(PRIVATE_KEY, base_url="https://dev.upsidemax.xyz")
+    ex = Exchange(PRIVATE_KEY, base_url="https://api-dev.upsidemax.xyz")
     ex.session = fake_session
     return ex
 
@@ -61,7 +61,7 @@ def test_order_without_price_is_rejected_locally(exchange, fake_session):
 
 def test_order_url_and_path(exchange, fake_session):
     exchange.order(asset=1, is_buy=True, size="1", price="1")
-    assert fake_session.last["url"] == "https://dev.upsidemax.xyz/exchange"
+    assert fake_session.last["url"] == "https://api-dev.upsidemax.xyz/exchange"
 
 
 def test_signature_recovers_to_wallet(exchange, fake_session):
@@ -480,7 +480,7 @@ def test_signature_chain_id_travels_unsigned_at_top_level(fake_session):
     """Browser-wallet path: typed digest uses the override, Agent path ignores it."""
     from upside.utils import signing
 
-    ex = Exchange(PRIVATE_KEY, base_url="https://dev.upsidemax.xyz", signature_chain_id=1)
+    ex = Exchange(PRIVATE_KEY, base_url="https://api-dev.upsidemax.xyz", signature_chain_id=1)
     ex.session = fake_session
 
     ex.register_account()
@@ -565,7 +565,7 @@ def test_custom_nonce_manager_is_used(fake_session):
         def next(self) -> int:
             return 42
 
-    ex = Exchange(PRIVATE_KEY, base_url="https://dev.upsidemax.xyz", nonce_manager=Fixed())
+    ex = Exchange(PRIVATE_KEY, base_url="https://api-dev.upsidemax.xyz", nonce_manager=Fixed())
     ex.session = fake_session
     ex.cancel_all(1)
     assert fake_session.last["json"]["nonce"] == 42
@@ -600,7 +600,7 @@ def test_batch_allows_zeroed_tpsl_legs(exchange, fake_session):
 
 def test_signature_chain_id_is_omitted_on_agent_path_actions(fake_session):
     """Agent-path actions always sign over the environment's chain id; announcing another would lie."""
-    ex = Exchange(PRIVATE_KEY, base_url="https://dev.upsidemax.xyz", signature_chain_id=1)
+    ex = Exchange(PRIVATE_KEY, base_url="https://api-dev.upsidemax.xyz", signature_chain_id=1)
     ex.session = fake_session
     ex.order(asset=1, is_buy=True, size="1", price="1")
     assert "signatureChainId" not in fake_session.last["json"]
@@ -614,8 +614,9 @@ def test_signature_chain_id_is_omitted_on_agent_path_actions(fake_session):
         ("https://api.upsidemax.xyz", 9788),
         ("https://api.upsidemax.xyz/", 9788),
         ("api.upsidemax.xyz", 9788),
-        ("https://upsidemax.xyz", 9788),  # front-end host: unknown to the SDK, falls back to Mainnet
-        ("https://dev.upsidemax.xyz", 9767),
+        ("https://upsidemax.xyz", 9788),  # web-app host from earlier releases
+        ("https://dev.upsidemax.xyz", 9767),  # web-app host from earlier releases
+        ("https://api-dev.upsidemax.xyz", 9767),
         ("http://localhost:9090", 9788),
     ],
 )
@@ -685,7 +686,7 @@ def test_sync_rides_on_the_envelope_unsigned(exchange, fake_session, name, value
 
 
 def test_instance_sync_default_and_per_call_override(fake_session):
-    ex = Exchange(PRIVATE_KEY, base_url="https://dev.upsidemax.xyz", sync=True)
+    ex = Exchange(PRIVATE_KEY, base_url="https://api-dev.upsidemax.xyz", sync=True)
     ex.session = fake_session
     ex.cancel(asset=1, oid=3)
     assert fake_session.last["json"]["sync"] is True
@@ -695,7 +696,7 @@ def test_instance_sync_default_and_per_call_override(fake_session):
 
 def test_instance_sync_not_sent_on_other_actions(fake_session):
     """Any other action rejects the flag outright (400 SYNC_NOT_APPLICABLE)."""
-    ex = Exchange(PRIVATE_KEY, base_url="https://dev.upsidemax.xyz", sync=True)
+    ex = Exchange(PRIVATE_KEY, base_url="https://api-dev.upsidemax.xyz", sync=True)
     ex.session = fake_session
     ex.update_leverage(asset=1, leverage=5)
     ex.tp_sl(asset=1, tp_price="90000", tp_limit_price="90000", tp_order_type=1)

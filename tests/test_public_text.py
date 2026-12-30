@@ -27,7 +27,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 ALLOWLIST_REL = "tests/data/public_text_allow.json"
-ALLOWED_HOSTS = {"upsidemax.xyz", "api.upsidemax.xyz", "dev.upsidemax.xyz", "docs.upsidemax.xyz"}
+ALLOWED_HOSTS = {"upsidemax.xyz", "dev.upsidemax.xyz", "api.upsidemax.xyz", "api-dev.upsidemax.xyz", "docs.upsidemax.xyz"}
 
 
 class Hit(NamedTuple):
@@ -178,7 +178,7 @@ def test_mutation_each_rule_fires(rule, text):
     "text",
     [
         'upsideChain: "Mainnet" on chain 9788, "Testnet" otherwise',
-        "See https://docs.upsidemax.xyz/guide/authentication and https://dev.upsidemax.xyz.",
+        "See https://docs.upsidemax.xyz/guide/authentication and https://api-dev.upsidemax.xyz.",
         "wss://api.upsidemax.xyz/ws; chain id 9767; nonce 1788825823650; version 0.4.0; 1.2.3",
         "EIP-712, a 13-digit nonce, ratio 1e4, issue #x, 0x1a64",
     ],

@@ -145,14 +145,14 @@ WS_SUBSCRIPTIONS = [
 
 @pytest.fixture
 def exchange(fake_session):
-    ex = Exchange(PRIVATE_KEY, base_url="https://dev.upsidemax.xyz")
+    ex = Exchange(PRIVATE_KEY, base_url="https://api-dev.upsidemax.xyz")
     ex.session = fake_session
     return ex
 
 
 @pytest.fixture
 def info(fake_session):
-    client = Info(base_url="https://dev.upsidemax.xyz", skip_ws=True)
+    client = Info(base_url="https://api-dev.upsidemax.xyz", skip_ws=True)
     client.session = fake_session
     return client
 
@@ -179,7 +179,7 @@ def test_every_documented_info_query_is_sent(info, fake_session):
 
 
 def test_every_documented_ws_channel_can_be_subscribed():
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     sent = []
     manager._send = sent.append  # type: ignore[method-assign]
     manager.ws_ready = True

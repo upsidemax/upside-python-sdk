@@ -8,7 +8,7 @@ them from ``Info.configs()`` rather than hardcoding.
 # REST + WebSocket base URLs. A base URL is the scheme + host only; the SDK
 # appends ``/info``, ``/exchange`` for REST and derives the ``/ws`` path. Mainnet
 # is the default.
-DEVNET_API_URL = "https://dev.upsidemax.xyz"
+DEVNET_API_URL = "https://api-dev.upsidemax.xyz"
 MAINNET_API_URL = "https://api.upsidemax.xyz"
 
 # EIP-712 signing domain (see https://docs.upsidemax.xyz/guide/authentication).
@@ -17,7 +17,13 @@ DEVNET_CHAIN_ID = 9767
 MAINNET_CHAIN_ID = 9788
 # Chain id that ``Exchange`` signs with for each known base URL; any other URL
 # falls back to the Mainnet id unless ``chain_id`` is passed.
-CHAIN_IDS = {DEVNET_API_URL: DEVNET_CHAIN_ID, MAINNET_API_URL: MAINNET_CHAIN_ID}
+CHAIN_IDS = {
+    DEVNET_API_URL: DEVNET_CHAIN_ID,
+    MAINNET_API_URL: MAINNET_CHAIN_ID,
+    # Web-app hosts that earlier releases used as base URLs.
+    "https://dev.upsidemax.xyz": DEVNET_CHAIN_ID,
+    "https://upsidemax.xyz": MAINNET_CHAIN_ID,
+}
 
 # Network tag carried by every typed action (first struct field and in the
 # action JSON): "Mainnet" on chain id 9788, "Testnet" on any other chain.
