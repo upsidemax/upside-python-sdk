@@ -86,6 +86,7 @@ def test_subscribe_dispatch_without_socket():
 
 
 def test_ws_url_derivation():
+    assert WebsocketManager("https://api.upsidemax.xyz").ws_url == "wss://api.upsidemax.xyz/ws"
     assert WebsocketManager("https://dev.upsidemax.xyz").ws_url == "wss://dev.upsidemax.xyz/ws"
     assert WebsocketManager("http://localhost:8080").ws_url == "ws://localhost:8080/ws"
 

@@ -2,7 +2,7 @@
 
 Copy ``config.json.example`` to ``config.json`` and fill in your wallet's
 ``private_key`` and an ``invite_code`` from the UpsideMAX team. The example
-config targets Mainnet (``https://upsidemax.xyz``), which trades real funds; set
+config targets Mainnet (``https://api.upsidemax.xyz``), which trades real funds; set
 ``base_url`` to ``https://dev.upsidemax.xyz`` for Devnet.
 """
 

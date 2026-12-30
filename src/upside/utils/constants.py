@@ -9,7 +9,7 @@ them from ``Info.configs()`` rather than hardcoding.
 # appends ``/info``, ``/exchange`` for REST and derives the ``/ws`` path. Mainnet
 # is the default.
 DEVNET_API_URL = "https://dev.upsidemax.xyz"
-MAINNET_API_URL = "https://upsidemax.xyz"
+MAINNET_API_URL = "https://api.upsidemax.xyz"
 
 # EIP-712 signing domain (see https://docs.upsidemax.xyz/guide/authentication).
 # The chain id differs per environment and is part of every signature.

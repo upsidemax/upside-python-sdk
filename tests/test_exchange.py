@@ -611,9 +611,10 @@ def test_signature_chain_id_is_omitted_on_agent_path_actions(fake_session):
 @pytest.mark.parametrize(
     "base_url, chain_id",
     [
-        ("https://upsidemax.xyz", 9788),
-        ("https://upsidemax.xyz/", 9788),
-        ("upsidemax.xyz", 9788),
+        ("https://api.upsidemax.xyz", 9788),
+        ("https://api.upsidemax.xyz/", 9788),
+        ("api.upsidemax.xyz", 9788),
+        ("https://upsidemax.xyz", 9788),  # front-end host: unknown to the SDK, falls back to Mainnet
         ("https://dev.upsidemax.xyz", 9767),
         ("http://localhost:9090", 9788),
     ],
@@ -623,20 +624,20 @@ def test_chain_id_follows_base_url(base_url, chain_id):
 
 
 def test_explicit_chain_id_wins_over_base_url():
-    assert Exchange(PRIVATE_KEY, base_url="https://upsidemax.xyz", chain_id=9767).chain_id == 9767
+    assert Exchange(PRIVATE_KEY, base_url="https://api.upsidemax.xyz", chain_id=9767).chain_id == 9767
     assert Exchange(PRIVATE_KEY, base_url="http://localhost:9090", chain_id=9767).chain_id == 9767
 
 
 def test_default_environment_is_mainnet():
     ex = Exchange(PRIVATE_KEY)
-    assert ex.base_url == "https://upsidemax.xyz"
+    assert ex.base_url == "https://api.upsidemax.xyz"
     assert ex.chain_id == 9788
 
 
 def test_mainnet_signs_both_paths_over_9788(fake_session):
     from upside.utils import signing
 
-    ex = Exchange(PRIVATE_KEY, base_url="https://upsidemax.xyz")
+    ex = Exchange(PRIVATE_KEY, base_url="https://api.upsidemax.xyz")
     ex.session = fake_session
     for send in (ex.register_account, lambda: ex.cancel_all(1)):
         send()
