@@ -29,14 +29,14 @@ def _no_sleep(client) -> List[float]:
 
 @pytest.fixture
 def info(fake_session):
-    client = Info(base_url="https://dev.upsidemax.xyz", skip_ws=True)
+    client = Info(base_url="https://api-dev.upsidemax.xyz", skip_ws=True)
     client.session = fake_session
     return client
 
 
 @pytest.fixture
 def exchange(fake_session):
-    ex = Exchange(PRIVATE_KEY, base_url="https://dev.upsidemax.xyz")
+    ex = Exchange(PRIVATE_KEY, base_url="https://api-dev.upsidemax.xyz")
     ex.session = fake_session
     return ex
 
@@ -48,7 +48,7 @@ def test_requests_carry_a_default_timeout(info, fake_session):
 
 
 def test_explicit_timeout_is_used(fake_session):
-    client = Info(base_url="https://dev.upsidemax.xyz", skip_ws=True, timeout=3.0)
+    client = Info(base_url="https://api-dev.upsidemax.xyz", skip_ws=True, timeout=3.0)
     client.session = fake_session
     client.configs()
     assert fake_session.last["timeout"] == 3.0
@@ -80,7 +80,7 @@ def test_info_gives_up_after_max_retries(info, fake_session):
 
 
 def test_info_max_retries_zero_disables_retry(fake_session):
-    client = Info(base_url="https://dev.upsidemax.xyz", skip_ws=True, max_retries=0)
+    client = Info(base_url="https://api-dev.upsidemax.xyz", skip_ws=True, max_retries=0)
     client.session = fake_session
     fake_session.queue_error(requests.exceptions.ReadTimeout("read timed out"))
     with pytest.raises(requests.exceptions.ReadTimeout):
@@ -232,7 +232,7 @@ def test_exchange_refused_connection_is_retried():
 
 # -- failures before sending are not "outcome unknown" ------------------------
 def test_exchange_unsent_request_error_is_raised_as_is(fake_session):
-    ex = Exchange(PRIVATE_KEY, base_url="dev.upsidemax.xyz", max_retries=0)  # no scheme
+    ex = Exchange(PRIVATE_KEY, base_url="api-dev.upsidemax.xyz", max_retries=0)  # no scheme
     with pytest.raises(requests.exceptions.MissingSchema):
         ex.cancel(asset=1, oid=7)
 
@@ -243,7 +243,7 @@ def test_exchange_rejected_certificate_is_raised_as_is(exchange, fake_session):
     from urllib3.exceptions import MaxRetryError, SSLError
 
     _no_sleep(exchange)
-    cause = MaxRetryError(None, "https://dev.upsidemax.xyz/exchange", SSLError(ssl.SSLCertVerificationError(1)))
+    cause = MaxRetryError(None, "https://api-dev.upsidemax.xyz/exchange", SSLError(ssl.SSLCertVerificationError(1)))
     fake_session.queue_error(requests.exceptions.SSLError(cause))
     with pytest.raises(requests.exceptions.SSLError):
         exchange.cancel(asset=1, oid=7)

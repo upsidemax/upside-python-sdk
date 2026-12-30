@@ -10,8 +10,8 @@ and realtime WebSocket streams. Authentication is EIP-712 wallet-signed
 - Raw-dict responses, `TypedDict` inputs, full type hints (ships `py.typed`).
 - Agent (API-wallet) delegation, TP/SL, leverage/margin, and collateral actions.
 
-> **Mainnet:** `https://upsidemax.xyz` (`constants.MAINNET_API_URL`, chain ID 9788).
-> Devnet: `https://dev.upsidemax.xyz` (`constants.DEVNET_API_URL`, chain ID 9767).
+> **Mainnet:** `https://api.upsidemax.xyz` (`constants.MAINNET_API_URL`, chain ID 9788).
+> Devnet: `https://api-dev.upsidemax.xyz` (`constants.DEVNET_API_URL`, chain ID 9767).
 > Without a `base_url` the SDK uses Mainnet; pass `constants.DEVNET_API_URL`
 > for Devnet.
 > Contract IDs, scales, and tick/step sizes are server-assigned — always read

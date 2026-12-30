@@ -4,11 +4,12 @@ import pytest
 
 from upside import Info
 from upside.utils.error import ServerError
+from upside.websocket_manager import WebsocketManager
 
 
 @pytest.fixture
 def info(fake_session):
-    client = Info(base_url="https://dev.upsidemax.xyz", skip_ws=True)
+    client = Info(base_url="https://api-dev.upsidemax.xyz", skip_ws=True)
     client.session = fake_session
     return client
 
@@ -20,7 +21,7 @@ def body(fake_session):
 def test_configs_request(info, fake_session):
     info.configs()
     assert body(fake_session) == {"type": "configs", "marketDeployerId": 0}
-    assert fake_session.last["url"] == "https://dev.upsidemax.xyz/info"
+    assert fake_session.last["url"] == "https://api-dev.upsidemax.xyz/info"
 
 
 def test_l2_book_stringifies_asset(info, fake_session):
@@ -238,7 +239,7 @@ def test_l2book_group_equal_to_tick_size_subscribes_the_raw_book(info, fake_sess
     from upside.websocket_manager import WebsocketManager
 
     fake_session.queue({"contracts": [{"contractId": 1, "tickSize": "1", "digitMerge": ["1", "10"]}]})
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     sent = []
     manager._send = sent.append  # type: ignore[method-assign]
     manager.ws_ready = True
@@ -260,3 +261,9 @@ def test_l2book_group_equal_to_tick_size_subscribes_the_raw_book(info, fake_sess
     info.unsubscribe({"type": "l2Book", "asset": "1", "group": 1}, sid_tick)
     assert sent == []
     assert len(fake_session.requests) == 1  # configs fetched once and cached
+
+
+def test_web_app_host_moves_rest_and_ws_to_api_host():
+    client = Info(base_url="https://upsidemax.xyz", skip_ws=True)
+    assert client.base_url == "https://api.upsidemax.xyz"
+    assert WebsocketManager(client.base_url).ws_url == "wss://api.upsidemax.xyz/ws"

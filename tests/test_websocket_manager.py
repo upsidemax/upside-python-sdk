@@ -61,7 +61,7 @@ def test_subscription_roundtrip_matches_for_user_channel():
 
 def test_subscribe_dispatch_without_socket():
     # Exercise the registry + dispatch path with a stubbed _send (no network).
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     sent = []
     manager._send = lambda payload: sent.append(payload)  # type: ignore[method-assign]
     manager.ws_ready = True
@@ -86,7 +86,8 @@ def test_subscribe_dispatch_without_socket():
 
 
 def test_ws_url_derivation():
-    assert WebsocketManager("https://dev.upsidemax.xyz").ws_url == "wss://dev.upsidemax.xyz/ws"
+    assert WebsocketManager("https://api.upsidemax.xyz").ws_url == "wss://api.upsidemax.xyz/ws"
+    assert WebsocketManager("https://api-dev.upsidemax.xyz").ws_url == "wss://api-dev.upsidemax.xyz/ws"
     assert WebsocketManager("http://localhost:8080").ws_url == "ws://localhost:8080/ws"
 
 
@@ -97,7 +98,7 @@ def _stub(manager):
 
 
 def test_subscribe_before_ready_defers_then_on_open_replays():
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     sent = _stub(manager)
     manager.subscribe({"type": "l2Book", "asset": "1"}, lambda m: None)
     assert sent == []  # not ready → nothing sent yet
@@ -107,7 +108,7 @@ def test_subscribe_before_ready_defers_then_on_open_replays():
 
 
 def test_on_open_sends_auth_when_configured():
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     sent = _stub(manager)
     manager.authenticate(3)  # not ready → stored, not sent
     assert sent == []
@@ -116,7 +117,7 @@ def test_on_open_sends_auth_when_configured():
 
 
 def test_authenticate_when_ready_sends_immediately():
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     sent = _stub(manager)
     manager.ws_ready = True
     manager.authenticate(7)
@@ -124,7 +125,7 @@ def test_authenticate_when_ready_sends_immediately():
 
 
 def test_on_message_ignores_control_and_bad_frames():
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     _stub(manager)
     received = []
     manager.ws_ready = True
@@ -138,21 +139,21 @@ def test_on_message_ignores_control_and_bad_frames():
 
 
 def test_unsubscribe_missing_returns_false():
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     _stub(manager)
     manager.ws_ready = True
     assert manager.unsubscribe({"type": "config"}, 999) is False
 
 
 def test_on_close_marks_not_ready():
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     manager.ws_ready = True
     manager._on_close(None, 1000, "bye")
     assert manager.ws_ready is False
 
 
 def test_callback_exception_is_isolated():
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     _stub(manager)
     manager.ws_ready = True
 
@@ -209,7 +210,7 @@ def test_candle_subscription_snapshot_frame_routes_like_the_increments():
 
 
 def test_user_account_subscription_is_per_deployer():
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     sent = _stub(manager)
     manager.ws_ready = True
 
@@ -224,7 +225,7 @@ def test_user_account_subscription_is_per_deployer():
 
 
 def test_ticker_and_all_markets_dispatch():
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     _stub(manager)
     manager.ws_ready = True
 
@@ -240,7 +241,7 @@ def test_ticker_and_all_markets_dispatch():
 
 def test_snapshot_frames_reach_private_channel_subscribers():
     """orderUpdates / userFills open with a history snapshot under a different msg."""
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     _stub(manager)
     manager.ws_ready = True
 
@@ -279,7 +280,7 @@ def test_missing_subscription_field_raises_websocket_error(subscription, missing
 
 def test_user_account_frame_without_a_deployer_still_dispatches():
     """Neither channel nor payload names the deployer: fan out, don't drop."""
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     _stub(manager)
     manager.ws_ready = True
 
@@ -295,7 +296,7 @@ def test_user_account_frame_without_a_deployer_still_dispatches():
 
 # -- l2Book price groupings ----------------------------------------------------
 def _ready_manager():
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     sent = []
     manager._send = sent.append  # type: ignore[method-assign]
     manager.ws_ready = True
@@ -352,7 +353,7 @@ def test_numeric_asset_is_sent_as_string():
 
 def test_error_frames_and_failed_auth_reach_error_callback():
     errors = []
-    manager = WebsocketManager("https://dev.upsidemax.xyz", error_callback=errors.append)
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz", error_callback=errors.append)
     bad = {"channel": "error", "data": {"code": "BAD_SUBSCRIPTION", "message": "missing/invalid params"}}
     manager._on_message(None, json.dumps(bad))
     manager._on_message(None, json.dumps({"msg": "AuthResult", "success": False, "accountId": 0}))
@@ -363,7 +364,7 @@ def test_error_frames_and_failed_auth_reach_error_callback():
 def test_dropped_connection_defers_sends_to_the_replay():
     import websocket
 
-    manager = WebsocketManager("https://dev.upsidemax.xyz")
+    manager = WebsocketManager("https://api-dev.upsidemax.xyz")
     manager.ws_ready = True
 
     def closed(_payload):
@@ -398,7 +399,7 @@ def test_bad_candle_interval_rejected_before_sending():
 
 def test_ping_interval_must_leave_room_for_the_pong_timeout():
     with pytest.raises(ValueError):
-        WebsocketManager("https://dev.upsidemax.xyz", ping_interval=5)
+        WebsocketManager("https://api-dev.upsidemax.xyz", ping_interval=5)
 
 
 @pytest.mark.parametrize(
