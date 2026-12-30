@@ -74,7 +74,6 @@ _RETRYABLE_TRANSPORT = (
 _MAYBE_DELIVERED = _RETRYABLE_TRANSPORT + (requests.exceptions.ContentDecodingError,)
 
 
-
 def api_base_url(base_url: str) -> str:
     """Rewrite a web-app host (``upsidemax.xyz``, ``dev.upsidemax.xyz``) to its API host.
 
@@ -87,6 +86,7 @@ def api_base_url(base_url: str) -> str:
         return base_url
     host = constants.WEB_APP_API_HOSTS.get((parts.hostname or "").lower())
     return parts._replace(netloc=host).geturl() if host else base_url
+
 
 class API:
     """Thin POST-only client with status-based exception mapping and retries.

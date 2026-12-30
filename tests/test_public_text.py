@@ -27,7 +27,13 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 ALLOWLIST_REL = "tests/data/public_text_allow.json"
-ALLOWED_HOSTS = {"upsidemax.xyz", "dev.upsidemax.xyz", "api.upsidemax.xyz", "api-dev.upsidemax.xyz", "docs.upsidemax.xyz"}
+ALLOWED_HOSTS = {
+    "upsidemax.xyz",
+    "dev.upsidemax.xyz",
+    "api.upsidemax.xyz",
+    "api-dev.upsidemax.xyz",
+    "docs.upsidemax.xyz",
+}
 
 
 class Hit(NamedTuple):

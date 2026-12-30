@@ -3,8 +3,8 @@
 import pytest
 
 from upside import Info
-from upside.websocket_manager import WebsocketManager
 from upside.utils.error import ServerError
+from upside.websocket_manager import WebsocketManager
 
 
 @pytest.fixture
